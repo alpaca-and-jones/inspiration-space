@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵感空间 · Inspiration Space</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#20242b;--muted:#68707d;--line:#ddd5c7;--blue:#244a8f;--blue2:#dbe7ff;--gold:#a86f16;--red:#a33b32;--green:#28724f;--shadow:0 8px 28px rgba(60,48,25,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#11151d;--card:#1a202c;--ink:#eef2f8;--muted:#a7b0bf;--line:#333d4f;--blue:#8db4ff;--blue2:#243657;--gold:#e2b15c;--red:#ff9b91;--green:#7bd3a6;--shadow:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:34px 18px 18px;max-width:1120px;margin:auto}h1{margin:0;font-size:clamp(30px,6vw,54px);letter-spacing:.02em}.sub{color:var(--muted);max-width:780px}
+main{max-width:1120px;margin:auto;padding:0 18px 60px}.toolbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;font:inherit}button:hover{border-color:var(--blue)}button.primary{background:var(--blue);border-color:var(--blue);color:white}@media(prefers-color-scheme:dark){button.primary{color:#0d1422;font-weight:700}}button.danger{color:var(--red)}button.small{padding:4px 10px;font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:20px 0;box-shadow:var(--shadow)}h2{margin:0 0 6px;font-size:26px}h3{margin:18px 0 8px}.hint{color:var(--muted);margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.wide{grid-column:1/-1}
+label{display:block;font-weight:650;margin:10px 0 4px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:11px 12px;font:inherit}textarea{min-height:86px;resize:vertical}textarea.tall{min-height:180px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}.item{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}.item h3{margin:0 0 6px}.tag{display:inline-block;background:var(--blue2);color:var(--blue);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}.meta{color:var(--muted);font-size:14px;white-space:pre-wrap}.body{white-space:pre-wrap}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.layer{border-top:5px solid var(--blue);background:var(--bg);border-radius:14px;padding:16px}.layer:nth-child(2){border-color:var(--green)}.layer:nth-child(3){border-color:var(--gold)}.layer:nth-child(4){border-color:var(--red)}.layer b{font-size:18px}.cost{color:var(--muted);font-size:14px}
+#mdPreview{min-height:420px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55}.notice{border-left:5px solid var(--gold);padding:10px 14px;background:var(--bg);border-radius:0 12px 12px 0}.ok{color:var(--green);font-weight:700}footer{color:var(--muted);text-align:center;padding:20px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}.formbox{border:1px dashed var(--line);border-radius:16px;padding:16px;margin-top:16px}
+@media(max-width:640px){section{padding:17px}.toolbar button{flex:1}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">零成本结构化 · MD 包导出 · 分层降成本</div>
+  <h1>灵感空间</h1>
+  <p class="sub">你只管扔碎片、判味道。这里把灵感整理成 AI 一看就懂的 Markdown 包：该规则做的零成本，该小模型做的别请强模型，真正写章润色才花大钱。</p>
+</header>
+<main>
+  <div class="toolbar">
+    <button class="primary" onclick="refreshExport();document.getElementById('export').scrollIntoView({behavior:'smooth'})">生成 MD 包</button>
+    <button onclick="copyMD()">复制 MD</button>
+    <button onclick="downloadMD()">下载 .md</button>
+    <button onclick="downloadJSON()">备份 JSON</button>
+    <label class="btn" style="margin:0">导入 JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button class="danger" onclick="resetPreset()">恢复示例</button>
+  </div>
+  <p id="saveState" class="ok" aria-live="polite"></p>
+
+  <section id="project">
+    <h2>项目总览</h2>
+    <p class="hint">这些字段会进入 MD 包头部。写得越规整，AI 越不用猜，越省 token。</p>
+    <div class="grid">
+      <div><label>书名</label><input data-project="title"></div>
+      <div><label>类型</label><input data-project="genre"></div>
+      <div class="wide"><label>主题（一句话）</label><textarea data-project="theme"></textarea></div>
+      <div class="wide"><label>文风要求</label><textarea data-project="style"></textarea></div>
+      <div class="wide"><label>世界观 / 规则</label><textarea class="tall" data-project="world"></textarea></div>
+      <div class="wide"><label>本次写作指令</label><textarea data-project="task"></textarea></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>分层降成本</h2>
+    <p class="hint">核心不是找最便宜的模型，而是每一步只请刚好够用的那一层。</p>
+    <div class="layers">
+      <div class="layer"><b>0 · 结构化层</b><p>碎片、大纲、人物、伏笔在本页填空整理，导出 MD。</p><p class="cost">成本：0 · 不调用 AI</p></div>
+      <div class="layer"><b>1 · 小模型层</b><p>碎片融合、大纲扩写、人物小传、摘要和一致性初查。</p><p class="cost">成本：低 · 粗活别请贵模型</p></div>
+      <div class="layer"><b>2 · 强模型层</b><p>正式写章、关键场景、润色。只喂本章需要的 MD 包，不塞全书。</p><p class="cost">成本：高但可控 · 按章付费</p></div>
+      <div class="layer"><b>3 · 管家层</b><p>手机里的管家判断任务归哪层，记账、限额、熔断、验收。</p><p class="cost">职责：调度与守预算</p></div>
+    </div>
+  </section>
+
+  <div id="sections"></div>
+
+  <section id="api">
+    <h2>API 设置位（本版不调用）</h2>
+    <div class="notice"><strong>安全边界：</strong>Key 安全不能只靠本地存：浏览器直连有 CORS、扩展暴露、预算失控风险。未来接入走本地 Node 代理（待建），Key 放环境变量，代理做字段白名单、限流、每日预算、日志脱敏；Key 不进 MD 包、不明文存 localStorage、不进仓库、不上传本站服务器。本最小版不真调用 API、不保存任何真实 Key；下面 Key 输入框已禁用，只是预留位置。</div>
+    <div class="grid">
+      <div><label>服务商（预留）</label><input id="apiProvider" placeholder="例如：用户自选服务商"></div>
+      <div><label>小模型（预留）</label><input id="apiSmall" placeholder="粗活层模型名"></div>
+      <div><label>强模型（预留）</label><input id="apiStrong" placeholder="写章润色模型名"></div>
+      <div><label>API Key（本版禁用，不保存）</label><input type="password" disabled placeholder="不要在这里填写真实 Key"></div>
+    </div>
+    <p class="hint">现阶段用法（MVP）：本地结构化 → 导出 MD/JSON → 章节切片预览 → 手动喂任何 AI → 结果先预览，你点头再进正文。成本按单位成功交付成本算：(模型+工具+重试+人工审核)/成功率，并做 Critic 一致性检查（OOC/伏笔未回收/时间线冲突）。</p>
+  </section>
+
+  <section id="export">
+    <h2>AI 可读 MD 包</h2>
+    <p class="hint">包含项目、文风、人物、世界观、大纲、伏笔、碎片和写作指令。可复制，也可下载 .md。</p>
+    <div class="actions">
+      <button class="primary" onclick="refreshExport()">重新生成</button>
+      <button onclick="copyMD()">复制</button>
+      <button onclick="downloadMD()">下载 .md</button>
+    </div>
+    <label>导出预览</label>
+    <textarea id="mdPreview" readonly></textarea>
+  </section>
+</main>
+<footer>灵感空间最小版 · 数据只存当前浏览器 localStorage · 清浏览器数据前请先备份 JSON / MD</footer>
+
+<script>
+const STORAGE_KEY='inspiration-space-v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const preset={
+ project:{
+  title:'圣女受难记（暂定名）',
+  genre:'东方奇幻 · 亡国公主 · 牺牲与升华',
+  theme:'被国家抛弃、被同胞出卖的人，死后没有报复，而是拥抱并温暖世界。（作者待确认）',
+  style:'克制、画面感强；不渲染血腥；记忆碎片与补写桥段要分清；形象锚点不可随意改；关键遗言和主题句留白，不说教。',
+  world:'亡国小公主出生日国家灭亡，父亲战死，母亲将她放入河中，老尼姑救起并在古寺抚养。长大后她带领同胞赶走坏人、夺回故土，后被出卖并钉死；灵魂升天、换装、巨大化拥抱宇宙并温暖地球。反派阵营内部倾轧抢功，是主角团前期多次死里逃生的原因。未定：她是神仙转世还是普通人；出卖者是谁；水晶与卧底线如何正式编入主线。',
+  task:'请先根据本 MD 包判断大纲味道，指出碎片之间未连接处；不要直接续写全书。确认方向后，再逐章写作，每章先给预览。'
+ },
+ fragments:[
+  {id:uid(),type:'核心记忆',title:'出生日亡国，顺河漂流',content:'天上掉下的神仙／亡国小公主出生日国家灭亡，父亲战死，母亲将她放入河中。',used:'已用'},
+  {id:uid(),type:'核心记忆',title:'老尼姑救起抚养',content:'老尼姑在河边救起孩子并抚养长大；古寺是她的人间来处。',used:'已用'},
+  {id:uid(),type:'核心记忆',title:'带领同胞夺回故土',content:'长大后带领同胞赶走坏人、夺回故土。',used:'已用'},
+  {id:uid(),type:'核心记忆',title:'被出卖、被钉死',content:'胜利后被出卖并钉死；出卖者身份未定。',used:'已用'},
+  {id:uid(),type:'核心记忆',title:'换装升天，拥抱宇宙',content:'死后灵魂升天，换上漂亮衣服、变美并巨大化，躺在宇宙间拥抱宇宙、温暖地球。',used:'已用'},
+  {id:uid(),type:'形象锚点',title:'蓝裙白领与宇宙换装',content:'生前：深蓝连衣裙、白色领子、蓝色尖头短靴且鞋头白色。死后：换漂亮衣服躺在宇宙间。注：已敲定设定图为浅蓝裙，正式写作前需统一深蓝/浅蓝。',used:'已用'},
+  {id:uid(),type:'记忆碎片·拧巴环节',title:'山洞水晶与长枪卧底',content:'女孩在山洞水晶中被某角色发现，水晶发光并闪回：寺庙被军队夷平，她倒在路上被救。后期心狠手辣的反派用长枪刺穿同伴，后来揭示是卧底；他被大反派杀死。女主死后带其灵魂升天，驱逐地面污秽。',used:'未编入大纲'},
+  {id:uid(),type:'记忆碎片·卧底与内讧',title:'重建故乡的承诺与反派抢功',content:'卧底的家乡也被大反派摧毁，他为重建家乡不得已当反派；最后以身挡攻击，托话给同伴（疑似成汤，记不清）：很抱歉不能遵守承诺陪你重建故乡。前期主角团默契不足一直吃瘪，却因反派两人互相倾轧、表面服从卧底实际抢功使绊，多次死里逃生。',used:'未编入大纲'}
+ ],
+ outline:[
+  ['第1章','天上掉下来的孩子','出生日亡国，母亲放她入河；只给剪影不解释。'],
+  ['第2章','河边的老尼姑','老尼姑捞起襁褓，明知来历不凡却不问不说。'],
+  ['第3章','古寺里的蓝裙子','童年日常与蓝裙锚点定型；反复梦见火、水和推她入河的手。'],
+  ['第4章','山下的人','下山见同胞受苦，身份开始被认出。'],
+  ['第5章','老尼姑的话','身世真相说出一半；报仇和救人不是一件事。'],
+  ['第6章','下山','先救人再聚人，蓝裙成为同胞认她的旗帜。'],
+  ['第7章','夺回故土（上）','智取粮仓/水源，救人优先；胜利夜回到河边。'],
+  ['第8章','夺回故土（下）','光复后拒绝王座，埋下权力冲突。'],
+  ['第9章','圣女','分田办学、收留孤儿；同胞对她的软与不斩草除根产生分歧。'],
+  ['第10章','出卖','被借同胞之手审判；她为避免内战留下。'],
+  ['第11章','钉死','克制写刑场与人群；白昼星现呼应天上掉下来。'],
+  ['第12章','升天','换装、松开重量，回望故土而不报复。'],
+  ['第13章','拥抱宇宙','灵魂巨大化抱住宇宙，温暖落回故土。'],
+  ['第14章','河还在流','多年后小女孩捡到深蓝信物，传说收尾。']
+ ].map(x=>({id:uid(),chapter:x[0],title:x[1],goal:'',conflict:'',turn:'',summary:x[2]+'（草稿，未经作者确认；水晶/卧底/内讧新碎片尚未编入）',anchor:''})),
+ characters:[
+  {id:uid(),name:'女主（亡国小公主）',role:'主角',desire:'让同胞不再受苦，夺回并守住故土',wound:'出生即亡国，被抛入河中；后来又被同胞出卖',arc:'从被救的孩子到带领同胞的人，死后仍选择拥抱世界',look:'生前深蓝连衣裙、白领子、蓝色尖头白头短靴；死后换漂亮衣服躺在宇宙间。设定图为浅蓝裙，待统一。',note:'是神仙转世还是普通人未定，不要擅自给答案。'},
+  {id:uid(),name:'老尼姑',role:'抚养者 / 精神引路人',desire:'护孩子平安长大，教她不恨',wound:'明知孩子来历不凡却不能说',arc:'从收留者到临终交代身世与“救人不是报仇”',look:'古寺老尼姑，具体形象待定',note:'白领子可作为她亲手缝制的情感锚点（补写建议）。'},
+  {id:uid(),name:'卧底反派',role:'拧巴角色 / 女主镜像',desire:'重建被大反派摧毁的家乡',wound:'为重建故乡不得已当反派，手上沾同伴的血',arc:'以身挡大反派攻击，遗言道歉不能陪同伴重建故乡；灵魂被女主带上天',look:'曾用长枪刺穿同伴，其余待定',note:'不能简单洗白；他的忠诚以同伴性命为代价。'},
+  {id:uid(),name:'大反派（最终 boss）',role:'最终反派',desire:'控制/摧毁故土与反抗者（待细化）',wound:'待定',arc:'杀死卧底，最终面对女主升天驱逐污秽',look:'待定',note:'曾摧毁女主国家与卧底家乡，是否同一场战争待定。'},
+  {id:uid(),name:'内斗手下甲 / 乙',role:'反派阵营喜剧与生存机制',desire:'抢功、压过对方、不真正服从卧底',wound:'组织内耗，只顾私利',arc:'每次一方要击败主角团，另一方就使绊子，间接救下主角团',look:'待定',note:'解释反派为何不补刀：组织烂，不是主角光环。'},
+  {id:uid(),name:'同伴（疑似成汤）',role:'主角团同伴 / 承诺对象',desire:'与卧底一起重建故乡（据遗言推测，待确认）',wound:'等不到承诺兑现',arc:'接收卧底遗言，成为故乡重建的继承者之一',look:'待定',note:'名字记不清，写作前请作者确认，不要当定论。'},
+  {id:uid(),name:'出卖者（未定）',role:'关键转折人物',desire:'待作者拍板',wound:'待定',arc:'出卖女主后是否后悔待定',look:'待定',note:'草稿建议是最信任的人、因她挡路而出卖；仅为建议。'}
+ ],
+ foreshadow:[
+  {id:uid(),name:'深蓝信物',plant:'第1章母亲塞入襁褓（补写建议）',payoff:'第4章身份被认；第14章小女孩捡到',status:'建议',note:'连接来处与尾声。'},
+  {id:uid(),name:'白领子',plant:'第3章老尼姑缝制（补写建议）',payoff:'第10章被扯坏；第13章化作星光',status:'建议',note:'清白的视觉账本。'},
+  {id:uid(),name:'不恨的教诲',plant:'古寺童年 / 老尼姑临终话',payoff:'死后放弃报复、拥抱世界',status:'草稿',note:'主题伏笔。'},
+  {id:uid(),name:'水晶发光与闪回',plant:'山洞水晶中发现女孩',payoff:'揭示寺庙被夷平与被救经历；正式位置待编',status:'记忆碎片',note:'可作倒叙开关。'},
+  {id:uid(),name:'重建故乡的承诺',plant:'卧底与同伴的约定（待补）',payoff:'卧底挡攻击后的遗言',status:'记忆碎片',note:'全书最疼的一句之一。'},
+  {id:uid(),name:'反派抢功内斗',plant:'前期主角团屡战屡败却总能逃生',payoff:'揭示组织内耗并推动反派阵营崩解',status:'记忆碎片',note:'生存机制，不是搞笑注水。'},
+  {id:uid(),name:'河',plant:'第1章顺河漂走',payoff:'临死望河；尾声河还在流',status:'草稿',note:'来处即归处。'}
+ ]
+};
+const configs=[
+ {key:'fragments',title:'记忆碎片盒',hint:'原始灵感原样保存。记不清就写记不清，疑问就写成疑问，不要润色种子。',fields:[['type','类型'],['title','标题'],['content','内容','textarea'],['used','状态（未用/已用/未编入大纲）']],cardTitle:x=>x.title,tag:x=>x.type,body:x=>x.content,meta:x=>'状态：'+(x.used||'未标注')},
+ {key:'outline',title:'大纲节点',hint:'每章记目标、冲突、转折、梗概。AI 写章时只喂当前章节点和必要设定。',fields:[['chapter','章节'],['title','标题'],['goal','目标','textarea'],['conflict','冲突','textarea'],['turn','转折','textarea'],['summary','梗概','textarea'],['anchor','形象锚点状态','textarea']],cardTitle:x=>(x.chapter?x.chapter+' · ':'')+x.title,tag:()=>'大纲',body:x=>x.summary,meta:x=>[x.goal&&'目标：'+x.goal,x.conflict&&'冲突：'+x.conflict,x.turn&&'转折：'+x.turn,x.anchor&&'锚点：'+x.anchor].filter(Boolean).join('\n')},
+ {key:'characters',title:'人物卡',hint:'渴望决定他往哪走，伤口决定他在哪摔跤，弧光决定读者为什么哭。',fields:[['name','姓名'],['role','身份/定位'],['desire','渴望','textarea'],['wound','伤口','textarea'],['arc','弧光','textarea'],['look','形象锚点','textarea'],['note','备注/未定事项','textarea']],cardTitle:x=>x.name,tag:x=>x.role,body:x=>[x.desire&&'渴望：'+x.desire,x.wound&&'伤口：'+x.wound,x.arc&&'弧光：'+x.arc].filter(Boolean).join('\n'),meta:x=>[x.look&&'形象：'+x.look,x.note&&'备注：'+x.note].filter(Boolean).join('\n')},
+ {key:'foreshadow',title:'伏笔账本',hint:'埋在哪、打算在哪回收、回收没有。记账，免得挖坑不填。',fields:[['name','伏笔名'],['plant','埋设位置','textarea'],['payoff','回收位置','textarea'],['status','状态'],['note','备注','textarea']],cardTitle:x=>x.name,tag:x=>x.status||'伏笔',body:x=>'埋设：'+(x.plant||'未填')+'\n回收：'+(x.payoff||'未填'),meta:x=>x.note||''}
+];
+let state=load();
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const x=JSON.parse(raw);if(x&&x.project&&Array.isArray(x.fragments))return x}}catch(e){}return clone(preset)}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById('saveState').textContent='已自动保存到本浏览器 · '+new Date().toLocaleTimeString();refreshExport(false)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderProject(){document.querySelectorAll('[data-project]').forEach(el=>{el.value=state.project[el.dataset.project]||'';el.oninput=()=>{state.project[el.dataset.project]=el.value;save()}})}
+function renderSections(){
+ const root=document.getElementById('sections');root.innerHTML='';
+ configs.forEach(cfg=>{
+  const sec=document.createElement('section');
+  sec.innerHTML=`<h2>${cfg.title}</h2><p class="hint">${cfg.hint}</p>
+   <details ${cfg.key==='fragments'?'open':''}><summary>新增 / 编辑${cfg.title}</summary><div class="formbox">
+   <input type="hidden" id="${cfg.key}-id">
+   ${cfg.fields.map(f=>`<label>${f[1]}</label>${f[2]==='textarea'?`<textarea id="${cfg.key}-${f[0]}"></textarea>`:`<input id="${cfg.key}-${f[0]}">`}`).join('')}
+   <div class="actions"><button class="primary" onclick="saveItem('${cfg.key}')">保存</button><button onclick="clearForm('${cfg.key}')">清空表单</button></div>
+   </div></details>
+   <div class="cards">${state[cfg.key].length?state[cfg.key].map((x,i)=>`<article class="item"><span class="tag">${esc(cfg.tag(x)||cfg.title)}</span><h3>${esc(cfg.cardTitle(x)||'未命名')}</h3><div class="body">${esc(cfg.body(x)||'')}</div>${cfg.meta(x)?`<p class="meta">${esc(cfg.meta(x))}</p>`:''}<div class="actions"><button class="small" onclick="editItem('${cfg.key}',${i})">编辑</button><button class="small" onclick="moveItem('${cfg.key}',${i},-1)">上移</button><button class="small" onclick="moveItem('${cfg.key}',${i},1)">下移</button><button class="small danger" onclick="deleteItem('${cfg.key}',${i})">删除</button></div></article>`).join(''):'<div class="empty">暂无内容，用上方表单新增。</div>'}</div>`;
+  root.appendChild(sec);
+ });
+}
+function cfgOf(key){return configs.find(c=>c.key===key)}
+function clearForm(key){document.getElementById(key+'-id').value='';cfgOf(key).fields.forEach(f=>document.getElementById(key+'-'+f[0]).value='')}
+function saveItem(key){const cfg=cfgOf(key),id=document.getElementById(key+'-id').value;const item={id:id||uid()};cfg.fields.forEach(f=>item[f[0]]=document.getElementById(key+'-'+f[0]).value.trim());if(!item[cfg.fields[0][0]]&&!item[cfg.fields[1][0]]){alert('至少填写前两项中的一项');return}const idx=state[key].findIndex(x=>x.id===id);if(idx>=0)state[key][idx]=item;else state[key].push(item);clearForm(key);renderSections();save()}
+function editItem(key,i){const cfg=cfgOf(key),x=state[key][i];document.getElementById(key+'-id').value=x.id;cfg.fields.forEach(f=>document.getElementById(key+'-'+f[0]).value=x[f[0]]||'');document.getElementById(key+'-'+cfg.fields[0][0]).scrollIntoView({behavior:'smooth',block:'center'})}
+function deleteItem(key,i){if(confirm('确定删除这一条？删除后不能恢复。')){state[key].splice(i,1);renderSections();save()}}
+function moveItem(key,i,d){const j=i+d;if(j<0||j>=state[key].length)return;[state[key][i],state[key][j]]=[state[key][j],state[key][i]];renderSections();save()}
+function line(label,value){return `- **${label}：** ${value||'未填'}`}
+function buildMarkdown(){
+ const p=state.project;let md=`# AI 写作包 · ${p.title||'未命名小说'}\n\n`;
+ md+=`> Schema: inspiration-md/1.0（8 字段固定；导入缺字段/冲突应报错，不让模型猜；伏笔状态：埋/激活/回收/废弃）\n> 用途：把结构化灵感交给 AI 或手机管家。先判味道，再逐章生成；生成结果先预览，作者点头才进正文。\n> 成本分层：结构化零成本；碎片融合/大纲扩写用小模型；正式写章/润色用强模型且只喂本章所需内容；管家负责调度、记账、限额与验收。\n\n`;
+ md+=`## 1. 项目\n\n${line('书名',p.title)}\n${line('类型',p.genre)}\n${line('主题',p.theme)}\n\n`;
+ md+=`## 2. 文风要求\n\n${p.style||'未填'}\n\n`;
+ md+=`## 3. 人物\n\n`;
+ md+=state.characters.length?state.characters.map(x=>`### ${x.name||'未命名人物'}\n\n${line('身份/定位',x.role)}\n${line('渴望',x.desire)}\n${line('伤口',x.wound)}\n${line('弧光',x.arc)}\n${line('形象锚点',x.look)}\n${line('备注/未定事项',x.note)}\n`).join('\n'):'暂无人物。\n';
+ md+=`\n## 4. 世界观 / 规则\n\n${p.world||'未填'}\n\n`;
+ md+=`## 5. 大纲\n\n`;
+ md+=state.outline.length?state.outline.map(x=>`### ${x.chapter||''} ${x.title||'未命名节点'}\n\n${line('目标',x.goal)}\n${line('冲突',x.conflict)}\n${line('转折',x.turn)}\n${line('梗概',x.summary)}\n${line('形象锚点状态',x.anchor)}\n`).join('\n'):'暂无大纲节点。\n';
+ md+=`\n## 6. 伏笔账本\n\n`;
+ md+=state.foreshadow.length?state.foreshadow.map(x=>`### ${x.name||'未命名伏笔'}\n\n${line('埋设',x.plant)}\n${line('回收',x.payoff)}\n${line('状态',x.status)}\n${line('备注',x.note)}\n`).join('\n'):'暂无伏笔。\n';
+ md+=`\n## 7. 记忆碎片（原件，勿润色）\n\n`;
+ md+=state.fragments.length?state.fragments.map((x,i)=>`### 碎片 ${i+1} · ${x.title||'未命名'}（${x.type||'未分类'}）\n\n${x.content||'未填'}\n\n${line('状态',x.used)}\n`).join('\n'):'暂无碎片。\n';
+ md+=`\n## 8. 写作指令\n\n${p.task||'请先判断大纲味道，不要直接续写全书。'}\n\n`;
+ md+=`### 通用约束\n\n- 区分【记忆】与【补写】：记忆碎片原样尊重，补写桥段标注为建议，可改可删。\n- 未定事项不要擅自拍板，先列为问题请作者确认。\n- 形象锚点、人物渴望/伤口/弧光、伏笔埋设与回收必须前后一致。\n- 一次只处理作者指定的范围；逐章写作时只使用本章节点和必要设定，避免全量上下文浪费。\n- 输出先预览，不直接覆盖正文；作者确认后再入库。\n- 分层执行：结构整理零成本，粗活优先小模型，正式写章/润色才用强模型，管家记录成本并守预算。\n`;
+ return md;
+}
+function refreshExport(scroll=true){document.getElementById('mdPreview').value=buildMarkdown()}
+async function copyMD(){refreshExport();const text=document.getElementById('mdPreview').value;try{await navigator.clipboard.writeText(text);alert('MD 包已复制')}catch(e){const el=document.getElementById('mdPreview');el.select();document.execCommand('copy');alert('MD 包已复制')}}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function safeName(s){return (s||'小说').replace(/[\\/:*?"<>|]/g,'-')}
+function downloadMD(){download('MD包-'+safeName(state.project.title)+'.md',buildMarkdown(),'text/markdown;charset=utf-8')}
+function downloadJSON(){download('灵感空间备份-'+safeName(state.project.title)+'.json',JSON.stringify(state,null,2),'application/json;charset=utf-8')}
+function resetPreset(){if(confirm('恢复《圣女受难记》示例？当前浏览器里的数据会被覆盖。建议先备份 JSON。')){state=clone(preset);renderProject();renderSections();save()}}
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.project||!Array.isArray(x.fragments)||!Array.isArray(x.outline)||!Array.isArray(x.characters)||!Array.isArray(x.foreshadow))throw new Error('格式不对');state=x;renderProject();renderSections();save();alert('导入成功')}catch(err){alert('导入失败：'+err.message)}e.target.value=''});
+renderProject();renderSections();refreshExport();document.getElementById('saveState').textContent='数据保存在当前浏览器 localStorage';
+</script>
+</body>
+</html>
