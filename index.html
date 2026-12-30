@@ -36,6 +36,13 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700}.formbox{border:1
     <button class="danger" onclick="resetPreset()">恢复示例</button>
   </div>
   <p id="saveState" class="ok" aria-live="polite"></p>
+  <div id="presetUpdate" class="notice" hidden>
+    <strong>示例有新版：</strong>作者已敲定的设定（浅蓝、承秽、2026-12-30重大更正：非出卖钉死、山谷野花、五人团损一人）已更新到本站，但你这个浏览器里存的是旧版，所以页面先显示旧的。载入新版会覆盖当前浏览器数据——你要是自己改过内容，先点上方「备份 JSON」再载入；没改过就直接载入。
+    <div class="actions">
+      <button class="primary" onclick="applyPresetUpdate()">载入新版示例</button>
+      <button onclick="dismissPresetUpdate()">保留我这版，别再提醒</button>
+    </div>
+  </div>
 
   <section id="project">
     <h2>项目总览</h2>
@@ -93,57 +100,64 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700}.formbox{border:1
 const STORAGE_KEY='inspiration-space-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const preset={
+ presetVersion:3,
  project:{
   title:'圣女受难记（暂定名）',
-  genre:'东方奇幻 · 亡国公主 · 牺牲与升华',
-  theme:'被国家抛弃、被同胞出卖的人，死后没有报复，而是拥抱并温暖世界。（作者待确认）',
+  genre:'奇幻 · 亡国公主 · 弱旅对强权 · 牺牲与升华',
+  theme:'弱者打不过强权时，使命不是赢，而是把污秽与绝望一起带走，把光明留给世界。（概括待作者确认；旧被出卖主题已更正）',
   style:'克制、画面感强；不渲染血腥；记忆碎片与补写桥段要分清；形象锚点不可随意改；关键遗言和主题句留白，不说教。',
-  world:'亡国小公主出生日国家灭亡，父亲战死，母亲将她放入河中，老尼姑救起并在古寺抚养。长大后她带领同胞赶走坏人、夺回故土，后被出卖并钉死；灵魂升天、换装、巨大化拥抱宇宙并温暖地球。反派阵营内部倾轧抢功，是主角团前期多次死里逃生的原因。作者已定（2026-12-30）：女主非普通人非神仙、拥特殊能力「承秽」（听见并带走别人的痛苦/怨恨/罪，代价自承，越救人越沉痛，死后带走全城/世界污秽升华），奇幻世界；卧底不是出卖者（两人分开，出卖者单独成角、身份待定）；裙装浅蓝。水晶/卧底/内讧已编入大纲第5–8、12章。',
+  world:'亡国日出生、顺河漂流、老尼姑抚养。主角团开头五人（女主+四同伴）非常弱，敌人是极其强力的组织（boss暂定名乌曜）。中期他们赢了、复国治理，女主把王权交给妹妹，余四人（三同伴，一人中期被卧底杀死）继续冒险。大后期回到山谷：第一集漫山野花，最后一集花已没有，四人败北剩最后一口气；卧底洗白护主被boss杀死；女主想起使命死去，灵魂升天迸发光明清理boss、拥抱宇宙。不是被出卖钉死（2026-12-30更正，出卖者取消）。承秽：听见并带走痛苦/怨恨/罪，代价自承。浅蓝裙，死后浅粉。山谷野花首尾对照为全书意象锚。',
   task:'请先根据本 MD 包判断大纲味道，指出碎片之间未连接处；不要直接续写全书。确认方向后，再逐章写作，每章先给预览。'
  },
  fragments:[
   {id:uid(),type:'核心记忆',title:'出生日亡国，顺河漂流',content:'天上掉下的神仙／亡国小公主出生日国家灭亡，父亲战死，母亲将她放入河中。',used:'已用'},
   {id:uid(),type:'核心记忆',title:'老尼姑救起抚养',content:'老尼姑在河边救起孩子并抚养长大；古寺是她的人间来处。',used:'已用'},
   {id:uid(),type:'核心记忆',title:'带领同胞夺回故土',content:'长大后带领同胞赶走坏人、夺回故土。',used:'已用'},
-  {id:uid(),type:'核心记忆',title:'被出卖、被钉死',content:'胜利后被出卖并钉死；出卖者与卧底不是同一人，身份待定。',used:'已用'},
+  {id:uid(),type:'记忆更正·重大',title:'不是出卖钉死：弱旅、山谷无花、中期交权',content:'并不是被判出卖至死。主角团本身非常弱，对方是极其强力的组织。第一集山谷漫山遍野野花，最后一集回到山谷花已经没有了，四人全部被打败剩最后一口气（大后期结局）。中期他们确实赢了、复国治理，女主把王权交给妹妹，随三同伴冒险。最后彻底绝望，她想起使命然后死了。卧底曾杀死同伴，倒数十几集洗白要求一起对抗boss（名字忘了，暂定乌曜），为保护女主被boss杀死。女主灵魂升天迸发极其强大的光明，清理了boss。',used:'已编入大纲'},
   {id:uid(),type:'核心记忆',title:'换装升天，拥抱宇宙',content:'死后灵魂升天，换上漂亮衣服、变美并巨大化，躺在宇宙间拥抱宇宙、温暖地球。',used:'已用'},
   {id:uid(),type:'形象锚点',title:'蓝裙白领与宇宙换装',content:'生前：浅蓝连衣裙、白色领子、浅蓝尖头短靴且鞋头白色（作者2026-12-30已定浅蓝，深蓝作废）。死后：换浅粉长裙躺在宇宙间。',used:'已用'},
   {id:uid(),type:'记忆碎片·拧巴环节',title:'山洞水晶与长枪卧底',content:'女孩在山洞水晶中被某角色发现，水晶发光并闪回：寺庙被军队夷平，她倒在路上被救。后期心狠手辣的反派用长枪刺穿同伴，后来揭示是卧底；他被大反派杀死。女主死后带其灵魂升天，驱逐地面污秽。',used:'已编入大纲'},
-  {id:uid(),type:'记忆碎片·卧底与内讧',title:'重建故乡的承诺与反派抢功',content:'卧底的家乡也被大反派摧毁，他为重建家乡不得已当反派；最后以身挡攻击，托话给同伴（疑似成汤，记不清）：很抱歉不能遵守承诺陪你重建故乡。前期主角团默契不足一直吃瘪，却因反派两人互相倾轧、表面服从卧底实际抢功使绊，多次死里逃生。',used:'已编入大纲'}
+  {id:uid(),type:'记忆碎片·卧底与内讧',title:'重建故乡的承诺与反派抢功',content:'卧底的家乡也被大反派摧毁，他为重建家乡不得已当反派；最后以身挡攻击，托话给同伴（疑似成汤，记不清）：很抱歉不能遵守承诺陪你重建故乡。前期主角团默契不足一直吃瘪，却因反派两人互相倾轧、表面服从卧底实际抢功使绊，多次死里逃生。',used:'已编入大纲'},
+  {id:uid(),type:'记忆更正·追加',title:'开头五人，中期损一人',content:'开头主角团五个人（女主+四个同伴）；中期被卧底杀死一个同伴，剩四人（女主+三同伴）去冒险并走到大后期山谷决战。',used:'已编入大纲'}
  ],
  outline:[
-  ['第1章','天上掉下来的孩子','出生日亡国，母亲放她入河；只给剪影不解释。'],
-  ['第2章','河边的老尼姑','老尼姑捞起襁褓，明知来历不凡却不问不说。'],
-  ['第3章','古寺里的蓝裙子','童年日常与蓝裙锚点定型；反复梦见火、水和推她入河的手。'],
-  ['第4章','山下的人','下山见同胞受苦，身份开始被认出。'],
-  ['第5章','老尼姑的话','身世真相说出一半；报仇和救人不是一件事。'],
-  ['第6章','下山','先救人再聚人，蓝裙成为同胞认她的旗帜。'],
-  ['第7章','夺回故土（上）','智取粮仓/水源，救人优先；胜利夜回到河边。'],
-  ['第8章','夺回故土（下）','光复后拒绝王座，埋下权力冲突。'],
-  ['第9章','圣女','分田办学、收留孤儿；同胞对她的软与不斩草除根产生分歧。'],
-  ['第10章','出卖','被借同胞之手审判；她为避免内战留下。'],
-  ['第11章','钉死','克制写刑场与人群；白昼星现呼应天上掉下来。'],
-  ['第12章','升天','换装、松开重量，回望故土而不报复。'],
-  ['第13章','拥抱宇宙','灵魂巨大化抱住宇宙，温暖落回故土。'],
-  ['第14章','河还在流','多年后小女孩捡到浅蓝信物，传说收尾。']
- ].map(x=>({id:uid(),chapter:x[0],title:x[1],goal:'',conflict:'',turn:'',summary:x[2]+'（草稿；水晶/卧底/内讧已编入对应章节，见大纲草稿）',anchor:''})),
+  ['第1章','天上掉下来的孩子','出生日亡国，母亲放她入河；承秽只露苗头。'],
+  ['第2章','河边的老尼姑 · 山谷野花','老尼姑捞起襁褓；山谷漫山遍野野花（首尾意象锚）。'],
+  ['第3章','古寺里的蓝裙子','童年与蓝裙定型；四同伴结缘，五人团雏形。'],
+  ['第4章','山下的人 · 组织的影子','下山见同胞受苦；敌人是极其强力的组织，主角团非常弱。'],
+  ['第5章','老尼姑的话 · 寺庙夷平','水晶闪回、寺庙被夷平；救人不是报仇；野花被踏。'],
+  ['第6章','下山组队','五人成团，先救人再聚人；承秽显形越救越沉。'],
+  ['第7章','屡败 · 长枪','屡战屡败靠内讧逃生；卧底长枪杀死一同伴，余四人。'],
+  ['第8章','中期决战','中期他们确实赢了（赢组织在故土的代理）。'],
+  ['第9章','复国 · 交权','复国治理；王权交给妹妹，妹妹守人间。'],
+  ['第10章','离开','随三同伴冒险；野花最后一次盛放。'],
+  ['第11章','组织的真面目','boss乌曜（暂定名）显形，强弱差距写到绝望。'],
+  ['第12章','卧底洗白','卧底要求并肩对抗boss；杀同伴的账不洗掉。'],
+  ['第13章','回到山谷','花已经没有了；焦土即战报。'],
+  ['第14章','四人败北','四人全部被打败剩最后一口气，彻底绝望。'],
+  ['第15章','卧底之死 · 使命','卧底护主被boss杀死；她想起使命，死去带走污秽。'],
+  ['第16章','光明 · 拥抱宇宙','升天迸发光明清理boss；浅粉拥抱宇宙；山谷回来一朵花。']
+ ].map(x=>({id:uid(),chapter:x[0],title:x[1],goal:'',conflict:'',turn:'',summary:x[2]+'（更正版草稿，见大纲草稿）',anchor:''})),
  characters:[
-  {id:uid(),name:'女主（亡国小公主）',role:'主角',desire:'让同胞不再受苦，夺回并守住故土',wound:'出生即亡国，被抛入河中；后来又被同胞出卖',arc:'从被救的孩子到带领同胞的人，死后仍选择拥抱世界',look:'生前浅蓝连衣裙、白领子、浅蓝尖头白头短靴（作者已定浅蓝，深蓝作废）；死后换浅粉长裙躺在宇宙间。',note:'作者已定：不是普通人、但非神仙，拥有特殊能力「承秽」：能听见并带走别人的痛苦/怨恨/罪，代价是自己承受，越救人越沉痛，死后带走全城/世界污秽升华；奇幻世界。'},
+  {id:uid(),name:'女主（亡国小公主）',role:'主角',desire:'让同胞不再受苦；中期复国后交权妹妹，与三同伴冒险',wound:'出生即亡国；主角团非常弱对强力组织；承秽越救越沉',arc:'中期复国交权妹妹→余四人冒险→山谷败北→想起使命死去→升天光明灭boss拥抱宇宙',look:'生前浅蓝连衣裙、白领子、浅蓝尖头白头短靴（作者已定浅蓝，深蓝作废）；死后换浅粉长裙躺在宇宙间。',note:'作者已定：不是普通人、但非神仙，拥有特殊能力「承秽」：能听见并带走别人的痛苦/怨恨/罪，代价是自己承受，越救人越沉痛，死后带走全城/世界污秽升华；奇幻世界。'},
   {id:uid(),name:'老尼姑',role:'抚养者 / 精神引路人',desire:'护孩子平安长大，教她不恨',wound:'明知孩子来历不凡却不能说',arc:'从收留者到临终交代身世与“救人不是报仇”',look:'古寺老尼姑，具体形象待定',note:'白领子可作为她亲手缝制的情感锚点（补写建议）。'},
-  {id:uid(),name:'卧底反派',role:'拧巴角色 / 女主镜像',desire:'重建被大反派摧毁的家乡',wound:'为重建故乡不得已当反派，手上沾同伴的血',arc:'以身挡大反派攻击，遗言道歉不能陪同伴重建故乡；灵魂被女主带上天',look:'曾用长枪刺穿同伴，其余待定',note:'不能简单洗白；他的忠诚以同伴性命为代价。作者已定：卧底不是出卖者。'},
-  {id:uid(),name:'大反派（最终 boss）',role:'最终反派',desire:'控制/摧毁故土与反抗者（待细化）',wound:'待定',arc:'杀死卧底，最终面对女主升天驱逐污秽',look:'待定',note:'曾摧毁女主国家与卧底家乡，是否同一场战争待定。'},
+  {id:uid(),name:'卧底反派',role:'拧巴角色 / 女主镜像',desire:'重建被大反派摧毁的家乡',wound:'为重建故乡不得已当反派，手上沾同伴的血',arc:'中期长枪杀一同伴→倒数十几集洗白要求并肩抗boss→护主被boss杀死→灵魂被带上天',look:'曾用长枪刺穿同伴，其余待定',note:'洗白不洗罪；出卖者角色已按2026-12-30更正取消。'},
+  {id:uid(),name:'乌曜（boss，暂定名）',role:'最终反派',desire:'控制/摧毁故土与反抗者（待细化）',wound:'待定',arc:'组织首领；山谷碾压四人、杀护主卧底；被升天光明清理',look:'待定',note:'曾摧毁女主国家与卧底家乡，是否同一场战争待定。'},
   {id:uid(),name:'内斗手下甲 / 乙',role:'反派阵营喜剧与生存机制',desire:'抢功、压过对方、不真正服从卧底',wound:'组织内耗，只顾私利',arc:'每次一方要击败主角团，另一方就使绊子，间接救下主角团',look:'待定',note:'解释反派为何不补刀：组织烂，不是主角光环。'},
-  {id:uid(),name:'同伴（疑似成汤）',role:'主角团同伴 / 承诺对象',desire:'与卧底一起重建故乡（据遗言推测，待确认）',wound:'等不到承诺兑现',arc:'接收卧底遗言，成为故乡重建的继承者之一',look:'待定',note:'名字记不清，写作前请作者确认，不要当定论。'},
-  {id:uid(),name:'出卖者（未定）',role:'关键转折人物',desire:'待作者拍板',wound:'待定',arc:'出卖女主后是否后悔待定',look:'待定',note:'作者已定：出卖者与卧底不是同一人，单独成角；身份待定。草稿建议是最信任的人、因她挡路而出卖；仅为建议。'}
+  {id:uid(),name:'同伴一（疑似成汤）',role:'主角团同伴 / 承诺对象',desire:'与卧底一起重建故乡（据遗言推测，待确认）',wound:'等不到承诺兑现',arc:'接收卧底遗言；余四人冒险至山谷决战败北',look:'待定',note:'名字记不清，写作前请作者确认，不要当定论。'},
+  {id:uid(),name:'同伴二 / 三（待命名）',role:'主角团同伴',desire:'待定',wound:'待定',arc:'余四人冒险至山谷决战败北',look:'待定',note:'开头五人团成员。'},
+  {id:uid(),name:'同伴四（待命名，中期死）',role:'主角团同伴',desire:'待定',wound:'待定',arc:'中期被卧底长枪杀死；他的死是卧底洗白必须背的账',look:'待定',note:'2026-12-30追加更正：开头五人、中期损一人。'},
+  {id:uid(),name:'妹妹（待命名）',role:'女主之妹 / 中期接王权',desire:'接王权治理复国后的国家',wound:'待定',arc:'守人间，姐姐赴使命',look:'待定',note:'2026-12-30更正新增。'}
  ],
  foreshadow:[
-  {id:uid(),name:'浅蓝信物',plant:'第1章母亲塞入襁褓（补写建议）',payoff:'第4章身份被认；第14章小女孩捡到',status:'建议',note:'连接来处与尾声。'},
-  {id:uid(),name:'白领子',plant:'第3章老尼姑缝制（补写建议）',payoff:'第10章被扯坏；第13章化作星光',status:'建议',note:'清白的视觉账本。'},
+  {id:uid(),name:'浅蓝信物',plant:'第1章母亲塞入襁褓（补写建议）',payoff:'第4章身份被认；交权/尾声回收待定',status:'建议',note:'连接来处与尾声。'},
+  {id:uid(),name:'山谷野花',plant:'第2章漫山遍野；第5章被踏；第10章最后盛放',payoff:'第13章花已经没有了；第16章回来一朵',status:'埋',note:'全书意象锚，首尾对照。'},
+  {id:uid(),name:'承秽',plant:'第1章抓手指苗头；第6章显形',payoff:'第14章救不了差距；第15-16章带走污秽化光明灭boss',status:'埋',note:'能力即主题。'},
   {id:uid(),name:'不恨的教诲',plant:'古寺童年 / 老尼姑临终话',payoff:'死后放弃报复、拥抱世界',status:'草稿',note:'主题伏笔。'},
   {id:uid(),name:'水晶发光与闪回',plant:'山洞水晶中发现女孩',payoff:'揭示寺庙被夷平与被救经历；正式位置待编',status:'记忆碎片',note:'可作倒叙开关。'},
   {id:uid(),name:'重建故乡的承诺',plant:'卧底与同伴的约定（待补）',payoff:'卧底挡攻击后的遗言',status:'记忆碎片',note:'全书最疼的一句之一。'},
   {id:uid(),name:'反派抢功内斗',plant:'前期主角团屡战屡败却总能逃生',payoff:'揭示组织内耗并推动反派阵营崩解',status:'记忆碎片',note:'生存机制，不是搞笑注水。'},
-  {id:uid(),name:'河',plant:'第1章顺河漂走',payoff:'临死望河；尾声河还在流',status:'草稿',note:'来处即归处。'}
+  {id:uid(),name:'河',plant:'第1章顺河漂走',payoff:'离城冒险；尾声河还在流、山谷回来一朵花',status:'草稿',note:'来处即归处。'}
  ]
 };
 const configs=[
@@ -152,9 +166,12 @@ const configs=[
  {key:'characters',title:'人物卡',hint:'渴望决定他往哪走，伤口决定他在哪摔跤，弧光决定读者为什么哭。',fields:[['name','姓名'],['role','身份/定位'],['desire','渴望','textarea'],['wound','伤口','textarea'],['arc','弧光','textarea'],['look','形象锚点','textarea'],['note','备注/未定事项','textarea']],cardTitle:x=>x.name,tag:x=>x.role,body:x=>[x.desire&&'渴望：'+x.desire,x.wound&&'伤口：'+x.wound,x.arc&&'弧光：'+x.arc].filter(Boolean).join('\n'),meta:x=>[x.look&&'形象：'+x.look,x.note&&'备注：'+x.note].filter(Boolean).join('\n')},
  {key:'foreshadow',title:'伏笔账本',hint:'埋在哪、打算在哪回收、回收没有。记账，免得挖坑不填。',fields:[['name','伏笔名'],['plant','埋设位置','textarea'],['payoff','回收位置','textarea'],['status','状态'],['note','备注','textarea']],cardTitle:x=>x.name,tag:x=>x.status||'伏笔',body:x=>'埋设：'+(x.plant||'未填')+'\n回收：'+(x.payoff||'未填'),meta:x=>x.note||''}
 ];
+let presetUpdateAvailable=false;
 let state=load();
 function clone(x){return JSON.parse(JSON.stringify(x))}
-function load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const x=JSON.parse(raw);if(x&&x.project&&Array.isArray(x.fragments))return x}}catch(e){}return clone(preset)}
+function load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const x=JSON.parse(raw);if(x&&x.project&&Array.isArray(x.fragments)){if((x.presetVersion||1)<preset.presetVersion)presetUpdateAvailable=true;return x}}}catch(e){}return clone(preset)}
+function applyPresetUpdate(){if(confirm('载入新版示例？当前浏览器里的数据会被覆盖。自己改过内容的话，请先取消并备份 JSON。')){state=clone(preset);presetUpdateAvailable=false;document.getElementById('presetUpdate').hidden=true;renderProject();renderSections();save()}}
+function dismissPresetUpdate(){state.presetVersion=preset.presetVersion;presetUpdateAvailable=false;document.getElementById('presetUpdate').hidden=true;save()}
 function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById('saveState').textContent='已自动保存到本浏览器 · '+new Date().toLocaleTimeString();refreshExport(false)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderProject(){document.querySelectorAll('[data-project]').forEach(el=>{el.value=state.project[el.dataset.project]||'';el.oninput=()=>{state.project[el.dataset.project]=el.value;save()}})}
@@ -205,7 +222,7 @@ function downloadMD(){download('MD包-'+safeName(state.project.title)+'.md',buil
 function downloadJSON(){download('灵感空间备份-'+safeName(state.project.title)+'.json',JSON.stringify(state,null,2),'application/json;charset=utf-8')}
 function resetPreset(){if(confirm('恢复《圣女受难记》示例？当前浏览器里的数据会被覆盖。建议先备份 JSON。')){state=clone(preset);renderProject();renderSections();save()}}
 document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.project||!Array.isArray(x.fragments)||!Array.isArray(x.outline)||!Array.isArray(x.characters)||!Array.isArray(x.foreshadow))throw new Error('格式不对');state=x;renderProject();renderSections();save();alert('导入成功')}catch(err){alert('导入失败：'+err.message)}e.target.value=''});
-renderProject();renderSections();refreshExport();document.getElementById('saveState').textContent='数据保存在当前浏览器 localStorage';
+renderProject();renderSections();refreshExport();document.getElementById('saveState').textContent='数据保存在当前浏览器 localStorage';if(presetUpdateAvailable)document.getElementById('presetUpdate').hidden=false;
 </script>
 </body>
 </html>
